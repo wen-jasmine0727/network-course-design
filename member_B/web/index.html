@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>网络协议仿真系统</title>
+    <link rel="stylesheet" href="/theme.css">
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+          <path d="M3 24 20 34 37 24V30L20 40 3 30Z" fill="#3084e7"/>
+          <path d="M3 15 20 25 37 15V21L20 31 3 21Z" fill="#20d7ee"/>
+          <path fill-rule="evenodd" d="M2 11 20 1 38 11 20 21ZM12 11 20 15.5 28 11 20 6.5Z" fill="#71f5ff"/>
+        </svg>
+        网络协议仿真系统
+      </div>
+      <nav id="nav">
+        <button class="on" data-view="lab">
+          <i data-icon="nodes"></i>
+          拓扑仿真
+        </button>
+        <button data-view="rip">
+          <i data-icon="routes"></i>
+          路由收敛
+        </button>
+        <button data-view="logs">
+          <i data-icon="log"></i>
+          事件日志
+        </button>
+      </nav>
+      <div class="sys">
+        <button id="new" class="primary">
+          <i data-icon="mail"></i>
+          发送消息
+        </button>
+        <span id="stable">RIP 已收敛</span>
+        <button title="操作说明" aria-label="操作说明" id="help">
+          <i data-icon="help"></i>
+        </button>
+        <button title="切换全屏" aria-label="切换全屏" id="full">
+          <i data-icon="expand"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="map">
+        <div class="mapbar">
+          <div class="choose">
+            <i data-icon="layers"></i>
+            <select id="scenario" aria-label="选择演示场景">
+              <option value="normal">正常传输</option>
+              <option value="cut">B–E 断开</option>
+              <option value="detour">B–E、C–E 断开</option>
+              <option value="reverse">H2 反向发送</option>
+              <option value="ttl">TTL 耗尽</option>
+              <option value="crc">CRC 差错</option>
+              <option value="manual" disabled>自定义传输</option>
+            </select>
+            <i data-icon="down"></i>
+          </div>
+          <div class="tools">
+            <button id="spin" aria-label="立体视图" class="on">3D</button>
+            <button aria-label="平面视图" id="flat">2D</button>
+            <b></b>
+            <button title="还原视角" aria-label="还原视角" id="home">
+              <i data-icon="target"></i>
+            </button>
+          </div>
+        </div>
+        <svg id="scene" viewBox="0 0 1080 506" role="group" aria-label="五台路由器、两台主机的网络拓扑">
+          <defs id="defs"></defs>
+          <g id="world"></g>
+          <g id="parcel"></g>
+        </svg>
+        <div class="mapfoot">
+          <span class="legend">传输路径</span>
+          <span class="legend standby">备用链路</span>
+          <span class="legend cube">数据帧</span>
+          <span id="drag">
+            <i data-icon="orbit"></i>
+            拖动旋转 · 点击链路通断
+          </span>
+        </div>
+      </section>
+      <aside>
+        <div class="asidehead">
+          <h2>
+            <i data-icon="routes"></i>
+            路由表
+          </h2>
+          <div class="choose">
+            <select id="router" aria-label="查看路由器"></select>
+            <i data-icon="down"></i>
+          </div>
+        </div>
+        <div id="ripbar"></div>
+        <table aria-label="路由表">
+          <thead>
+            <tr>
+              <th>目的网络</th>
+              <th>下一跳</th>
+              <th>出接口</th>
+              <th>距离</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="routefoot">
+          <span id="roundstat"></span>
+          <button id="links">链路管理</button>
+          <button id="rerun">
+            <i data-icon="replay"></i>
+            重新学习
+          </button>
+        </div>
+      </aside>
+      <div id="playbar">
+        <div class="actions">
+          <button title="重置仿真" aria-label="重置仿真" id="reset">
+            <i data-icon="replay"></i>
+          </button>
+          <button aria-label="播放" id="play"></button>
+          <button title="单步执行" aria-label="单步执行" id="next">
+            <i data-icon="next"></i>
+          </button>
+          <button id="speed" aria-label="播放速度">1×</button>
+        </div>
+        <div id="progress"></div>
+        <div class="count">
+          <span id="count"></span>
+          <span id="total"></span>
+        </div>
+      </div>
+      <section id="info">
+        <div class="tabs">
+          <div id="details">
+            <button data-panel="packet" class="on">报文解析</button>
+            <button data-panel="hops">逐跳转发</button>
+            <button data-panel="chat">聊天记录</button>
+            <button data-panel="ports">接口地址</button>
+          </div>
+          <span id="state" role="status"></span>
+          <div id="route"></div></div>
+        <div id="inspect"></div>
+      </section>
+    </main>
+    <dialog id="guide">
+      <button data-close aria-label="关闭">×</button>
+      <h2>操作说明</h2>
+      <p>初始消息「您好，CQUer」已在 Python 引擎中执行到 B 向 E 转发。按播放继续，或点击发送消息，自定义内容、方向和异常场景。</p>
+      <p>点击链路断开或恢复，点击设备查看路由表或地址。青色表示当前选路，橙色方块表示在途帧。断开在途链路会丢帧。每次链路变化先完成 RIP 交换，再推进后续报文。</p>
+      <p>按空格播放或暂停，方向键逐步查看。点击进度条可回看或执行到指定协议层。回看只查看记录，修改链路时会回到最新步骤。重置会清空本页记录并恢复默认链路。</p>
+      <p>点击「路由收敛」回看本轮学习，点击「重新学习」重建直连表。「字段详情」显示当前层各字段的值、位数与含义。</p>
+    </dialog>
+    <dialog id="composer">
+      <button data-close aria-label="关闭">×</button>
+      <h2>发送消息</h2>
+      <form id="sendForm">
+        <div class="formrow">
+          <label>通信方向
+            <select id="src">
+              <option value="H1">H1 → H2</option>
+              <option value="H2">H2 → H1</option>
+            </select>
+          </label>
+          <label>场景
+            <select id="fault">
+              <option value="normal">正常通信</option>
+              <option value="ttl">TTL 耗尽</option>
+              <option value="crc">CRC 差错</option>
+            </select>
+          </label>
+        </div>
+        <label>聊天内容
+          <textarea id="message" required rows="4" placeholder="输入聊天消息"></textarea>
+        </label>
+        <div class="row">
+          <span id="size"></span>
+          <span id="condition"></span>
+        </div>
+        <p id="hint"></p>
+        <div class="formrow end">
+          <button id="single" type="button">从第一步开始</button>
+          <button type="submit" class="primary" id="send">发送并播放</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="popup">
+      <button data-close aria-label="关闭">×</button>
+      <h2 id="heading"></h2>
+      <div id="body"></div>
+    </dialog>
+    <div id="notice" role="alert" hidden></div>
+    <script src="/ui.js" defer></script>
+    <script src="/scene.js" defer></script>
+  </body>
+</html>

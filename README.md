@@ -4,10 +4,11 @@
 
 ## 启动 A/B 集成版
 
-在 Windows 双击仓库根目录的 `start.cmd`，或用带 Tkinter 的 Python 3.10+ 在本目录执行 `python -m member_B`。点击路由器查看路由表，点击链路断开或恢复。详见 [成员 B 开发说明与演示步骤](member_B/README.md)。
+在 Windows 双击 [start.cmd](start.cmd) 启动立体网络仿真界面。使用 Python 3.10+ 在本机运行，也可在仓库根目录执行 `python -m member_B`。浏览器自动打开，运行中请保留服务窗口，结束时按 Ctrl+C。全部资源随代码提供，无需安装第三方包。详见 [运行与演示步骤](member_B/README.md)。
 
-- 集成版将五层报文处理接入 RIP 动态路由，支持双向通信、链路故障、按轮收敛和逐跳动画。
-- A 独立演示保留原静态路径。在仓库根目录运行 `python -m member_A.main`。下文为 A 的独立模块说明，旧路径中的 `member_A/tests` 在此仓库对应根目录下的 `tests`。
+- 浏览器版支持 3D / 2D 拓扑切换、双向聊天、按轮收敛、逐跳转发、链路故障、TTL 耗尽、CRC 差错和报文解析。每个页面的仿真互相独立，刷新会重新开始。
+- 原 Tkinter 集成版可双击 [start-tk.cmd](start-tk.cmd)，或运行 `python -m member_B --tk`。
+- 原成员 A 独立演示保留静态路径，运行 `python -m member_A.main`。下文为 A 的独立模块说明，旧路径中的 `member_A/tests` 在此仓库对应根目录下的 `tests`。
 
 ---
 
